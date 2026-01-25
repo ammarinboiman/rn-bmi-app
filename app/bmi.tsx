@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import {
+  Alert,
   Image,
   Keyboard,
   ScrollView,
@@ -14,6 +15,51 @@ import {
 const bmi = require("@/assets/images/bmi.png");
 
 export default function Bmi() {
+  // สร้าง state สำหรับจัดการข้อมูล
+  const [weight, setWeight] = useState("");
+  const [height, setHeight] = useState("");
+  const [bmiValue, setBmiValue] = useState("0.00");
+  const [bmiResult, setBmiResult] = useState("การเเปลผลค่า BMI");
+
+  //  functions คำนวณ bmi
+  const CalculateBmi = () => {
+    //validate data ก่อนคือการตรวจสอบ / check ก่อน
+    if (weight.length == 0 || height.length) {
+      Alert.alert("WARNING!! ...", "กรุณาป้อนน้ำหนักเละส่วนสูงให้ถูกต้อง");
+      return;
+    }
+
+    //คำนวณค่า bmi เเละ เเสดงผล
+    //่ ท่า1
+    // let w = Number(weight);
+    // let h = Number(height);
+    // let resultValue = w / (h * h);
+    // setBmiValue(resultValue.toFixed(2) );
+    //่ ท่า2
+    let resultValue = Number(weight) / (Number(height) * Number(height));
+    setBmiValue(resultValue.toFixed(2));
+
+    //เเปลงค่า bmi เเละ เเสดงผล
+    if (resultValue < 18.5) {
+      setBmiResult("น้ำหนักน้อยไป");
+    } else if (resultValue <= 22.9) {
+      setBmiResult("น้ำหนักอยู่ในเกณฑ์ปกติ");
+    } else if (resultValue <= 24.9) {
+      setBmiResult("เริ่มอ้วน");
+    } else if (resultValue <= 29.9) {
+      setBmiResult("โรคอ้วนระดับ 1");
+    } else {
+      setBmiResult("โรคอ้วนระดับ 2");
+    }
+  };
+  // functions รีเซ็ต Data
+  const resetData = () => {
+    setWeight("");
+    setHeight("");
+    setBmiValue("0.00");
+    setBmiResult("การเเปลผลค่า BMI");
+  };
+
   return (
     <TouchableNativeFeedback onPress={Keyboard.dismiss}>
       <View style={styles.container}>
@@ -28,20 +74,27 @@ export default function Bmi() {
               placeholder="ป้อนน้ำหนัก"
               keyboardType="numeric"
               style={styles.InputData}
+              value={weight}
+              onChangeText={setWeight}
             />
             <Text>ป้อนส่วนสูง (m.)</Text>
             <TextInput
               placeholder="ป้อนส่วนสูง"
               keyboardType="numeric"
               style={styles.InputData}
+              value={height}
+              onChangeText={setHeight}
             />
             <View style={styles.btnContainer}>
-              <TouchableOpacity style={styles.btnReset}>
+              <TouchableOpacity style={styles.btnReset} onPress={resetData}>
                 <Text style={{ color: "white", fontWeight: "bold" }}>
-                  รีเซ็ต
+                  RESET !
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.btnCalculate}>
+              <TouchableOpacity
+                style={styles.btnCalculate}
+                onPress={CalculateBmi}
+              >
                 <Text style={{ color: "white", fontWeight: "bold" }}>
                   คำนวณค่า BMI
                 </Text>
@@ -55,10 +108,10 @@ export default function Bmi() {
               ค่า BMI
             </Text>
             <Text style={{ fontSize: 40, fontWeight: "bold", color: "gold" }}>
-              0.00
+              {bmiValue}
             </Text>
             <Text style={{ fontSize: 20, fontWeight: "bold", color: "orange" }}>
-              การเเปลผลค่า BMI
+              {bmiResult}
             </Text>
           </View>
         </ScrollView>
@@ -86,6 +139,7 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
+    backgroundColor: "#f0f0f0",
   },
   scrollContent: {
     padding: 40,
